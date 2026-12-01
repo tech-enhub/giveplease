@@ -19,6 +19,11 @@ locals {
       "storage.googleapis.com",
       "iam.googleapis.com",
       "compute.googleapis.com",
+      # Gemini / AI layer (WBS 1.4.1): Conversational Analytics data agent (Track 1),
+      # Gemini for Google Cloud, and Vertex AI (Track 2 model access and quota checks).
+      "geminidataanalytics.googleapis.com",
+      "cloudaicompanion.googleapis.com",
+      "aiplatform.googleapis.com",
     ],
     var.enable_budget ? ["billingbudgets.googleapis.com"] : [],
   ))
