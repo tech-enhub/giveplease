@@ -1,86 +1,108 @@
-# gp_raw load kit: schemas and sheet-to-CSV conversion (WS02[a])
+# gp_raw load kit: GivePlease receipts and payers
 
-Turns the donor data that GivePlease exports from Amazon RDS for MySQL (shared as an Excel workbook or Google Sheet) into one typed CSV per BigQuery table, ready for `bq load` into `gp_raw` with an explicit schema. Nothing is auto-detected.
+Turns the GivePlease exports (Google Sheets "Donor data - Updated-1/2/3", exported by GivePlease from Amazon RDS for MySQL) into two load-ready files for BigQuery `gp_raw`: `receipts` (one row per receipt, 2018 onwards) and `payers` (one row per payer).
+
+**The output contains personal data** (names in `on_behalf_of`; `gender`, `birth_date`, `birth_date_raw` in payers), loaded as supplied by decision of 8 Dec 2026. Keep these columns out of the data agent and restrict who can read `gp_raw`.
+
+The tables themselves are defined in Terraform (`envs/poc/locals.tf`) from the same schema files used here, so the table and the load can't drift apart.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `schemas/table_map.json` | The single place every rule lives: which tab goes to which table, column names, types, the Address and age policies. **Edit this file, not the generated schemas.** |
-| `schemas/gp_raw/*.json` | BigQuery schema files, one per table, generated from the map by `scripts/make_schemas.py`. |
-| `scripts/make_schemas.py` | Regenerates the schema files from the map. |
-| `scripts/sheet_to_csv.py` | The conversion. Reads an `.xlsx` (Excel, or the Google Sheet downloaded as .xlsx) or a folder of per-tab CSVs. Writes the CSVs, `manifest.json`, and `rejects.csv` if anything failed. |
-| `tests/test_sheet_to_csv.py` | 33 trap tests: date serial numbers, leading zeros, currency text, blanks, the age rules, Address on/off, column drift. |
-| `evidence/` | Output of the run on the real sheet (26 Nov 2026) and of the tests. |
+| `schemas/gp_raw/receipts.json`, `payers.json` | BigQuery schemas. Used by Terraform (table definition) and by `bq load`. Every field has an explicit mode and a description. |
+| `scripts/receipts_to_csv.py` | The conversion and validation. Standard library only for CSV input; `openpyxl` only for `.xlsx`. |
+| `tests/test_receipts_to_csv.py` | 65 trap tests: date formats, birth dates, money, flags, duplicates, NULL text, list separators, on-behalf categories, gender, header drift, unknown tabs, reference checks, spreadsheet date cells. |
+| `reference/donor_data_updated_20261207.json` | Rows, totals and a content fingerprint per tab for the copy validated on 7 Dec 2026. A conversion of the same data must reproduce them. |
+| `evidence/` | Test output and the conversion run on the full data (8 Dec 2026). |
+
+Source files and conversion output never go into git (`data/source/`, `data/out/` are ignored).
+
+## Get the source files
+
+Download **each tab separately as CSV** (File > Download > Comma-separated values) from the three sheets, 10 files in all, into one folder. Keep Google's file names (`<sheet> - <tab>.csv`); the script finds tabs by name.
+
+| Sheet | Tabs |
+|---|---|
+| Donor data - Updated-1 | All payers selected columns 07-12-2026; All receipts 2018, 2019, 2020, 2021, 2022 |
+| Donor data - Updated-2 | All receipts 2023, 2024, 2025 |
+| Donor data - Updated-3 | All receipts 2026 |
+
+Use CSV, not `.xlsx`: CSV keeps the dates exactly as displayed (DD/MM/YYYY). A spreadsheet download can turn `06/01/2023` into 1 June; the script refuses such cells.
 
 ## Run it
 
-Run from this `data/` folder. Keep the source workbook and the `out/` folder outside git (both are in `.gitignore`).
+From this `data/` folder:
 
 ```bash
-python3 scripts/make_schemas.py                                   # after any change to the map
-python3 scripts/sheet_to_csv.py --xlsx donor_data.xlsx --load-id 20261126T1300 --out out
-#   or: --csv-dir folder_with_one_csv_per_tab
-python3 -m pytest -q tests/                                       # 33 passed
+python3 -m pytest -q -p no:cacheprovider tests/          # 65 passed
+python3 scripts/receipts_to_csv.py --csv-dir source/ --load-id $(date -u +%Y%m%dT%H%M) --out out \
+  --reference reference/donor_data_updated_20261207.json --as-of 2026-12-07
 ```
 
-Exit code 0 = PASS, every source row converted. Exit code 2 = FAIL: see `rejects.csv` (row, column, value, reason) and the `problems` in `manifest.json`. **Load nothing from a FAIL run.**
+Exit 0 = **PASS**: load it. Exit 2 = **FAIL**: load nothing; read `out/<load_id>/rejects.csv` and the `problems` in `manifest.json`.
 
-The load itself (next step, not run yet):
+Expected on the 7 Dec 2026 data (about 1 minute):
+
+```
+PASS: receipts 1951495, payers 495085, reference matched
+```
+
+`--as-of` is the export date: birthdays after it are invalid, and 2-digit birth years up to its year (26) are read as 20YY, higher ones as 19YY.
+
+Output in `out/<load_id>/`: `receipts.csv.gz` (~30 MB), `payers.csv.gz` (~5 MB), `manifest.json`.
+
+## Rules applied
+
+| Source | Becomes | Rule |
+|---|---|---|
+| OnBehalfOf | `on_behalf_of` | Kept as supplied, trimmed; blank, `-` or `NULL` → NULL. **Personal data** (person's names). |
+| OnBehalfOf | `on_behalf_category` | Summary without names: Myself / Family / Business; blank or `-` → Not given; anything else → Named person. Use this, not the names, in reports and the agent. |
+| BirthDay (payers) | `birth_date` DATE, `birth_date_raw`, `birth_date_status` | Day first (`20/10/67` = 20 Oct 1967; `D/M/YY`, `D/M/YYYY` or `YYYY-MM-DD`). 2-digit years up to the export year → 20YY, others 19YY. `1/1/00` and `1753-01-01` → `placeholder`; blank/`NULL` → `missing`; impossible, before 1900 or after the export date → `invalid`. `birth_date` is filled only when `valid`; the original text is always in `birth_date_raw`. **Personal data.** |
+| Gender (payers) | `gender` | `M` / `F`, upper-cased; blank or `NULL` → NULL. **Personal data.** |
+| CountryCode (payers) | `country_code` | Upper-cased; blank or `NULL` → NULL; non-ISO codes (M02…) kept. |
+| ReceiptDate | `receipt_date` DATE | DD/MM/YY (2018–2019 tabs, `18` = 2018) or DD/MM/YYYY. Must fall in the tab's year. Never auto-detected. |
+| Amount | `amount` NUMERIC | Digits with up to 2 decimals; no commas, currency signs or negatives. Stored to 2 decimals. |
+| IsIRASDeduction, IsDeceased, IsDel | BOOL | Only `0` or `1` accepted. |
+| ReceiptNo, PayerCode, Code | STRING | Text, so leading zeros survive. ReceiptNo must be unique across all tabs; Code unique in payers. |
+| Text `NULL`, blank | NULL | In every column. |
+| Spaces | trimmed | Leading, trailing and doubled spaces removed. |
+| Comma lists (types, payment modes) | `A, B` | `CSH,NET` → `CSH, NET`; `FITRAH VARIABLE , X` → `FITRAH VARIABLE, X`. Codes are **not** remapped; that is a business rule for the curated layer. |
+| All statuses | kept | Voided, Refunded and others stay in `gp_raw` for audit. Totals filter to `Completed` later. |
+| – | `_source_file`, `_source_tab`, `_source_row`, `_load_id` | Trace every row to its sheet row and load batch. |
+
+**FAIL** (nothing is loaded): changed or extra columns, an unknown tab, a missing payers tab, a bad date, amount or flag, a blank or repeated receipt number or payer code, a spreadsheet date cell, or rows/totals that differ from `--reference`.
+
+**WARN** (loaded, reported): receipts with a name in `on_behalf_of`, birth date status counts, payer codes missing from payers, blank source or donation types, new status/source/frequency values, unexpected gender values, receipts of SGD 200,000 or more.
+
+On the 7 Dec 2026 data: 93,659 receipts carry a name; birth dates are valid for 124,464 payers, placeholder 139,394, missing 231,201, invalid 26.
+
+## Load (Cloud Shell)
+
+Run from the folder holding `out/<load_id>/` and this kit's `schemas/`. Tables are created by Terraform first.
 
 ```bash
-gsutil cp out/<load_id>/*.csv  gs://giveplease-ai-reports-landing/raw/<table>/<load_id>/
-bq load --source_format=CSV --skip_leading_rows=1 --max_bad_records=0 --replace \
-  gp_raw.<table> gs://giveplease-ai-reports-landing/raw/<table>/<load_id>/<table>.csv \
-  schemas/gp_raw/<table>.json
+LID=<load_id>; B=gs://giveplease-ai-reports-landing; P=giveplease-ai-reports
+gsutil cp out/$LID/receipts.csv.gz $B/raw/receipts/$LID/receipts.csv.gz
+gsutil cp out/$LID/payers.csv.gz   $B/raw/payers/$LID/payers.csv.gz
+gsutil cp out/$LID/manifest.json   $B/raw/_manifests/$LID/manifest.json
+
+bq --location=asia-southeast1 load --source_format=CSV --skip_leading_rows=1 --max_bad_records=0 --replace \
+  --time_partitioning_type=MONTH --time_partitioning_field=receipt_date \
+  --clustering_fields=mosque_name,status,donation_type \
+  $P:gp_raw.receipts $B/raw/receipts/$LID/receipts.csv.gz schemas/gp_raw/receipts.json
+
+bq --location=asia-southeast1 load --source_format=CSV --skip_leading_rows=1 --max_bad_records=0 --replace \
+  --clustering_fields=payer_code \
+  $P:gp_raw.payers $B/raw/payers/$LID/payers.csv.gz schemas/gp_raw/payers.json
 ```
 
-## Safe defaults in force (until the lead answers)
+`--replace` swaps all rows; the partitioning and clustering flags repeat the Terraform definition so nothing drifts. The manifest records each source tab's fingerprint; the converted files in the bucket follow its 30-day delete rule.
 
-| Decision | Default now | Where to change it |
-|---|---|---|
-| D-02 Address (personal data) | **Dropped.** Not in the schema, not in the CSV. | `defaults.include_address: true`, then `make_schemas.py` |
-| D-03 invalid ages | 0 or blank → `age` NULL, `age_status = unknown`. Below 1 or above 110 → `age` NULL, `age_status = out_of_range`. The original value is always kept in `age_raw`, so the rule can change later without re-loading. | `defaults.age_valid_min / age_valid_max` |
-| D-07 which tabs | **All 8 converted.** Normal Donors Export and Normal Donors (Filtered) are identical apart from the ID prefix; 109 receipts are in both OnBehalf "without" tabs. Raw keeps every tab as supplied; curated views must pick one, or totals double. | `tables[].include: false` |
-| Currency | Assumed SGD (noted in column descriptions). | `column_rules[...].description` |
+After the load, delete the downloaded CSVs from the laptop and `source/` on VM1: BigQuery is now the copy of record.
 
-## Type rules
+## Refreshing with a new export
 
-| Source column | BigQuery column | Type | Why |
-|---|---|---|---|
-| Unique ID | `unique_id` | STRING, required | Identifier with a prefix; text keeps any leading zeros |
-| ReceiptNo | `receipt_no` | STRING, required | Same |
-| Age / AGE | `age`, `age_raw`, `age_status` | INT64, INT64, STRING | See D-03 above |
-| Donation Amount (2019)…(2026) | `donation_amount_2019`…`_2026` | NUMERIC, 2 decimals | Money: exact decimal, never FLOAT64 |
-| – | `_source_row`, `_load_id` | INT64, STRING | Trace each row back to the sheet row and the load batch |
-
-Tables stay in the sheet's wide layout (one column per year), so row counts reconcile one-to-one with the sheet. The long layout (one row per donor per year) belongs in the curated views.
-
-## What the conversion guards against
-
-- **Dates stored as numbers.** Excel serials (45292 → 2024-01-01), real date cells, `YYYY-MM-DD`, or the column's declared format (default `dd/mm/yyyy`). Anything ambiguous is rejected.
-- **Leading zeros.** ID columns are read as text. If an ID cell arrives as a number (Excel already stripped the zeros), it's flagged in the warnings.
-- **Currency formatting.** `S$`, `SGD`, `$`, thousands separators, non-breaking spaces and `(75.50)` negatives are cleaned. More than 2 real decimals is rejected; float noise such as 0.30000000000000004 is rounded and flagged.
-- **Blanks.** Empty or whitespace-only cells become NULL. Fully blank rows are skipped and counted. A blank in a required column is rejected.
-- **Column drift.** A missing expected column fails the run. A new column holding data fails the run. Blank or duplicated header columns with no data (as on the Anonymous Donors tab) are ignored and listed in the manifest.
-
-## Results on the real sheet (26 Nov 2026)
-
-PASS: 8 tables, 127,948 rows, 0 rejected.
-
-- Both input routes (.xlsx and per-tab CSV) give identical output.
-- Every donation column totals exactly to the source.
-- Every Unique ID is unchanged, in order.
-
-| Table | Rows | Age valid / unknown / out of range |
-|---|---|---|
-| normal_donors | 45,337 | 13,919 / 31,415 / 3 |
-| normal_donors_filtered | 45,337 | 13,919 / 31,415 / 3 |
-| normal_donors_ndwn | 27,592 | 8,463 / 19,111 / 18 |
-| normal_donors_ndwa | 9,356 | 1,149 / 8,207 / 0 |
-| onbehalf_deceased | 32 | 8 / 24 / 0 |
-| onbehalf_without_nric | 147 | 147 / 0 / 0 |
-| onbehalf_without_address | 146 | 131 / 15 / 0 |
-| anonymous_donors | 1 | – |
-
-The sheet has no date columns, no leading-zero IDs and no currency text. Those protections are proven by the trap tests rather than by this data.
+1. Download the tabs again, run the tests, run the script **without** `--reference`.
+2. Compare the new `manifest.json` with the previous one (rows and totals per year: past years should not change).
+3. Load as above with a new load id, then write a new reference file once GivePlease confirms the export.

@@ -1,0 +1,240 @@
+{
+ "load_id": "20261208T0815",
+ "result": "PASS",
+ "tables": {
+  "receipts": {
+   "file": "receipts.csv.gz",
+   "rows": 1951495,
+   "sha256": "130df44fdc5b74d0c7cc7d058b453c27bb117efc52f334d0dca8666fc9f0c8b0"
+  },
+  "payers": {
+   "file": "payers.csv.gz",
+   "rows": 495085,
+   "sha256": "760e836450ea40fe0f3f68e016520f850971c9d591a2ea681139df4e0a639253"
+  }
+ },
+ "tabs": {
+  "All payers": {
+   "kind": "payers",
+   "source_file": "Copy of Donor data - Updated-1 - All payers selected columns 07-12-2026.csv",
+   "rows_in": 495085,
+   "rows_out": 495085,
+   "content_sha256": "493f901b2117cfa9440d61f34817b6bf23e9678fe674e6a3f20fbc8c73f88b94"
+  },
+  "All receipts 2018": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-1 - All receipts 2018.csv",
+   "rows_in": 8,
+   "rows_out": 8,
+   "total": "4733.00",
+   "completed": "4733.00",
+   "date_min": "2018-12-31",
+   "date_max": "2018-12-31",
+   "content_sha256": "0828e0e8344a2b683f7bfbb7f5da74d59b0a0c5a410174cec2a84c928f633222"
+  },
+  "All receipts 2019": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-1 - All receipts 2019.csv",
+   "rows_in": 150023,
+   "rows_out": 150023,
+   "total": "41375228.19",
+   "completed": "40022204.71",
+   "date_min": "2019-01-01",
+   "date_max": "2019-12-31",
+   "content_sha256": "7605b6a206ca0bc28ae04c6202829a58d1149592cc6ea52c1b5121b4c8f87f10"
+  },
+  "All receipts 2020": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-1 - All receipts 2020.csv",
+   "rows_in": 149893,
+   "rows_out": 149893,
+   "total": "38525034.62",
+   "completed": "37788677.10",
+   "date_min": "2020-01-01",
+   "date_max": "2020-12-31",
+   "content_sha256": "d0d35c3d7a03f1156ad94204313c9758009fe3827c80d85983ac2405f9357435"
+  },
+  "All receipts 2021": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-1 - All receipts 2021.csv",
+   "rows_in": 236511,
+   "rows_out": 236511,
+   "total": "59046479.39",
+   "completed": "58278250.93",
+   "date_min": "2021-01-01",
+   "date_max": "2021-12-31",
+   "content_sha256": "f9bf48122f1e18b5f8f3edc45dba37bd46daa2719dbbf8f46c018a6c6e4e83bd"
+  },
+  "All receipts 2022": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-1 - All receipts 2022.csv",
+   "rows_in": 266487,
+   "rows_out": 266487,
+   "total": "69179121.55",
+   "completed": "67651349.87",
+   "date_min": "2022-01-01",
+   "date_max": "2022-12-31",
+   "content_sha256": "631da7315256faf88493c7c929719632724ccb49b36f1f56602343a4350b4221"
+  },
+  "All receipts 2023": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-2 - All receipts 2023.csv",
+   "rows_in": 270609,
+   "rows_out": 270609,
+   "total": "75009774.42",
+   "completed": "73748122.80",
+   "date_min": "2023-01-01",
+   "date_max": "2023-12-31",
+   "content_sha256": "f062199a67e16e0dbaf537cb2501b5742ff51830d14e541adab2e0d9b1681557"
+  },
+  "All receipts 2024": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-2 - All receipts 2024.csv",
+   "rows_in": 282255,
+   "rows_out": 282255,
+   "total": "78038650.49",
+   "completed": "77503729.60",
+   "date_min": "2024-01-01",
+   "date_max": "2024-12-31",
+   "content_sha256": "109b1d7b6a48744b23d029bb29705d75977d38270eec600b8b8ea7d3873b647e"
+  },
+  "All receipts 2025": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-2 - All receipts 2025.csv",
+   "rows_in": 297433,
+   "rows_out": 297433,
+   "total": "84073177.22",
+   "completed": "83672963.24",
+   "date_min": "2025-01-01",
+   "date_max": "2025-12-31",
+   "content_sha256": "ad9a1cff65c15fe4856909393a1319ee78d8d99167cd807b20110fb0f4481c5f"
+  },
+  "All receipts 2026": {
+   "kind": "receipts",
+   "source_file": "Copy of Donor data - Updated-3 - All receipts 2026.csv",
+   "rows_in": 298276,
+   "rows_out": 298276,
+   "total": "86517455.77",
+   "completed": "86304824.76",
+   "date_min": "2026-01-01",
+   "date_max": "2026-12-07",
+   "content_sha256": "76ba2e4add2da3a69f7b58224686a2b6a14d8fe81041d3541d6e2c22d65b30b5"
+  }
+ },
+ "receipts_total": "531769654.65",
+ "receipts_completed": "524974856.01",
+ "personal_data": {
+  "loaded_columns": {
+   "receipts": [
+    "on_behalf_of"
+   ],
+   "payers": [
+    "gender",
+    "birth_date",
+    "birth_date_raw"
+   ]
+  },
+  "note": "loaded as supplied; keep out of the agent and restrict access"
+ },
+ "as_of": "2026-12-07",
+ "warnings": {
+  "payers birth_date_status = valid": 124464,
+  "payers birth_date_status = placeholder": 139394,
+  "payers birth_date_status = invalid": 26,
+  "payers birth_date_status = missing": 231201,
+  "receipts with no source type": 1834,
+  "receipts with no payer code (blank or NULL)": 38,
+  "receipts with no donation type": 16,
+  "receipts with a person's name in on_behalf_of (personal data)": 93659,
+  "payer codes on receipts not found in payers (codes)": 71,
+  "receipts whose payer code is not in payers": 3075
+ },
+ "large_receipts": [
+  {
+   "receipt_no": "FAL5300292",
+   "date": "2019-05-24",
+   "amount": "500000.00",
+   "mosque": "AL FALAH",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "EHQ8001149",
+   "date": "2020-05-05",
+   "amount": "500000.00",
+   "mosque": "ELECTRONIC HQ",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "KHD0100028",
+   "date": "2020-12-21",
+   "amount": "215627.00",
+   "mosque": "KHALID",
+   "status": "Voided"
+  },
+  {
+   "receipt_no": "FAL5202090",
+   "date": "2021-04-21",
+   "amount": "500000.00",
+   "mosque": "AL FALAH",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "FAL5302523",
+   "date": "2022-04-14",
+   "amount": "300000.00",
+   "mosque": "AL FALAH",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "MHQ6103907",
+   "date": "2023-09-07",
+   "amount": "300000.00",
+   "mosque": "MUIS MHQ",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "MUISRCT00345805",
+   "date": "2025-03-05",
+   "amount": "200000.00",
+   "mosque": "ELECTRONIC HQ",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "MUISRCT00348398",
+   "date": "2025-03-06",
+   "amount": "200000.00",
+   "mosque": "ELECTRONIC HQ",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "MUISRCT00544572",
+   "date": "2025-09-01",
+   "amount": "350000.00",
+   "mosque": "MUIS MHQ",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "MUISRCT00783847",
+   "date": "2026-09-18",
+   "amount": "279101.02",
+   "mosque": "ELECTRONIC HQ",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "MUISRCT00786088",
+   "date": "2026-10-16",
+   "amount": "990000.00",
+   "mosque": "MUIS MHQ",
+   "status": "Completed"
+  },
+  {
+   "receipt_no": "MUISRCT00786090",
+   "date": "2026-10-16",
+   "amount": "725084.00",
+   "mosque": "MUIS MHQ",
+   "status": "Completed"
+  }
+ ],
+ "problems": {},
+ "reference_checked": true
+}

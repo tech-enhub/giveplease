@@ -1,0 +1,128 @@
+[
+  {
+    "name": "receipt_no",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Receipt number. Unique across all years."
+  },
+  {
+    "name": "receipt_date",
+    "type": "DATE",
+    "mode": "REQUIRED",
+    "description": "Receipt date. Source DD/MM/YY (2018-2019) or DD/MM/YYYY (2020 onwards)."
+  },
+  {
+    "name": "amount",
+    "type": "NUMERIC",
+    "mode": "REQUIRED",
+    "description": "Receipt amount in SGD (assumed), 2 decimals. Includes any AXS surcharge listed in sub_donation_type (to confirm)."
+  },
+  {
+    "name": "status",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Receipt status as supplied: Completed, Voided, Refunded, Open, Refund Approved, Refund Requested, Void Requested, Void Verified. Totals normally use Completed only (to confirm)."
+  },
+  {
+    "name": "is_iras_deduction",
+    "type": "BOOL",
+    "mode": "REQUIRED",
+    "description": "TRUE when the receipt is marked for IRAS tax deduction"
+  },
+  {
+    "name": "is_deceased",
+    "type": "BOOL",
+    "mode": "REQUIRED",
+    "description": "IsDeceased flag on the receipt as supplied (meaning to confirm)"
+  },
+  {
+    "name": "source_type",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Collection channel, e.g. Website, AXS, POS, Terminal, DBS, OCBC, Kiosk, MCP, Widget. NULL when blank in the source."
+  },
+  {
+    "name": "donation_type",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Donation type code(s), comma-separated when one receipt covers several (e.g. FITRAH, HARTA). NORMAL = surcharge line."
+  },
+  {
+    "name": "donation_type_name",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Donation type name(s), comma-separated; order can differ from donation_type"
+  },
+  {
+    "name": "sub_donation_type",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Sub-type(s), comma-separated, e.g. FITRAH PREMIUM, ZAKAT SAVINGS, Surcharge AXS"
+  },
+  {
+    "name": "payment_mode",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Payment mode code(s), comma-separated, e.g. CRD, AXN, CSH, PYN"
+  },
+  {
+    "name": "payment_mode_name",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Payment mode name(s), comma-separated"
+  },
+  {
+    "name": "payer_code",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Payer code; joins to gp_raw.payers.payer_code. MUIT000000000 looks like a guest code (to confirm). NULL when the source says NULL."
+  },
+  {
+    "name": "mosque_name",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Mosque (or ELECTRONIC HQ / MUIS MHQ) that issued the receipt; likely tenant field (to confirm)"
+  },
+  {
+    "name": "on_behalf_of",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "OnBehalfOf as supplied (trimmed): Myself, Family, Business or a person's name. PERSONAL DATA. NULL when blank or '-'."
+  },
+  {
+    "name": "on_behalf_category",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Summary of on_behalf_of without names: Myself, Family, Business, Named person or Not given."
+  },
+  {
+    "name": "frequency",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "One Time, Initial Monthly, Recurrent Monthly, Initial Annually, Recurrent Annually"
+  },
+  {
+    "name": "_source_file",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "File the row came from (sheet export name)"
+  },
+  {
+    "name": "_source_tab",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Tab the row came from"
+  },
+  {
+    "name": "_source_row",
+    "type": "INT64",
+    "mode": "REQUIRED",
+    "description": "Row number in the source tab (header = row 1)"
+  },
+  {
+    "name": "_load_id",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Load batch id (UTC, YYYYMMDDTHHMM)"
+  }
+]
