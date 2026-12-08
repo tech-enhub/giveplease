@@ -1,0 +1,86 @@
+{
+ "description": "Validated copy of GivePlease 'Donor data - Updated-1/2/3' (all tabs read on 7 Dec 2026). A conversion of the same data must reproduce these rows and totals exactly.",
+ "validated_on": "2026-12-07",
+ "receipts_rows": 1951495,
+ "payers_rows": 495085,
+ "receipts_total": "531769654.65",
+ "receipts_completed": "524974856.01",
+ "tabs": {
+  "All payers": {
+   "rows_in": 495085,
+   "content_sha256": "493f901b2117cfa9440d61f34817b6bf23e9678fe674e6a3f20fbc8c73f88b94"
+  },
+  "All receipts 2018": {
+   "rows_in": 8,
+   "content_sha256": "0828e0e8344a2b683f7bfbb7f5da74d59b0a0c5a410174cec2a84c928f633222",
+   "total": "4733.00",
+   "completed": "4733.00",
+   "date_min": "2018-12-31",
+   "date_max": "2018-12-31"
+  },
+  "All receipts 2019": {
+   "rows_in": 150023,
+   "content_sha256": "7605b6a206ca0bc28ae04c6202829a58d1149592cc6ea52c1b5121b4c8f87f10",
+   "total": "41375228.19",
+   "completed": "40022204.71",
+   "date_min": "2019-01-01",
+   "date_max": "2019-12-31"
+  },
+  "All receipts 2020": {
+   "rows_in": 149893,
+   "content_sha256": "d0d35c3d7a03f1156ad94204313c9758009fe3827c80d85983ac2405f9357435",
+   "total": "38525034.62",
+   "completed": "37788677.10",
+   "date_min": "2020-01-01",
+   "date_max": "2020-12-31"
+  },
+  "All receipts 2021": {
+   "rows_in": 236511,
+   "content_sha256": "f9bf48122f1e18b5f8f3edc45dba37bd46daa2719dbbf8f46c018a6c6e4e83bd",
+   "total": "59046479.39",
+   "completed": "58278250.93",
+   "date_min": "2021-01-01",
+   "date_max": "2021-12-31"
+  },
+  "All receipts 2022": {
+   "rows_in": 266487,
+   "content_sha256": "631da7315256faf88493c7c929719632724ccb49b36f1f56602343a4350b4221",
+   "total": "69179121.55",
+   "completed": "67651349.87",
+   "date_min": "2022-01-01",
+   "date_max": "2022-12-31"
+  },
+  "All receipts 2023": {
+   "rows_in": 270609,
+   "content_sha256": "f062199a67e16e0dbaf537cb2501b5742ff51830d14e541adab2e0d9b1681557",
+   "total": "75009774.42",
+   "completed": "73748122.80",
+   "date_min": "2023-01-01",
+   "date_max": "2023-12-31"
+  },
+  "All receipts 2024": {
+   "rows_in": 282255,
+   "content_sha256": "109b1d7b6a48744b23d029bb29705d75977d38270eec600b8b8ea7d3873b647e",
+   "total": "78038650.49",
+   "completed": "77503729.60",
+   "date_min": "2024-01-01",
+   "date_max": "2024-12-31"
+  },
+  "All receipts 2025": {
+   "rows_in": 297433,
+   "content_sha256": "ad9a1cff65c15fe4856909393a1319ee78d8d99167cd807b20110fb0f4481c5f",
+   "total": "84073177.22",
+   "completed": "83672963.24",
+   "date_min": "2025-01-01",
+   "date_max": "2025-12-31"
+  },
+  "All receipts 2026": {
+   "rows_in": 298276,
+   "content_sha256": "76ba2e4add2da3a69f7b58224686a2b6a14d8fe81041d3541d6e2c22d65b30b5",
+   "total": "86517455.77",
+   "completed": "86304824.76",
+   "date_min": "2026-01-01",
+   "date_max": "2026-12-07"
+  }
+ }
+}

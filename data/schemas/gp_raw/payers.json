@@ -1,0 +1,80 @@
+[
+  {
+    "name": "payer_code",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Payer code (Code in the source). Unique."
+  },
+  {
+    "name": "country_code",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Country code as supplied (mostly ISO, e.g. SG, MY; some non-ISO like M02). NULL when blank or NULL in the source."
+  },
+  {
+    "name": "is_deceased",
+    "type": "BOOL",
+    "mode": "REQUIRED",
+    "description": "IsDeceased flag on the payer as supplied"
+  },
+  {
+    "name": "is_deleted",
+    "type": "BOOL",
+    "mode": "REQUIRED",
+    "description": "IsDel flag: payer record deleted in the source system"
+  },
+  {
+    "name": "payer_type",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "Personal or Organisation as supplied"
+  },
+  {
+    "name": "gender",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "M or F as supplied. PERSONAL DATA. NULL when blank or NULL in the source (most payers)."
+  },
+  {
+    "name": "birth_date",
+    "type": "DATE",
+    "mode": "NULLABLE",
+    "description": "Birth date parsed from BirthDay (day first; 2-digit years up to the export year are 20YY, others 19YY). PERSONAL DATA. NULL unless birth_date_status = 'valid'."
+  },
+  {
+    "name": "birth_date_raw",
+    "type": "STRING",
+    "mode": "NULLABLE",
+    "description": "BirthDay exactly as supplied (e.g. 20/10/67, 1/1/00). PERSONAL DATA."
+  },
+  {
+    "name": "birth_date_status",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "valid, placeholder (1/1/00 or 1753-01-01 system defaults), missing, or invalid (unparseable, impossible, before 1900 or after the export date)."
+  },
+  {
+    "name": "_source_file",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "File the row came from (sheet export name)"
+  },
+  {
+    "name": "_source_tab",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Tab the row came from"
+  },
+  {
+    "name": "_source_row",
+    "type": "INT64",
+    "mode": "REQUIRED",
+    "description": "Row number in the source tab (header = row 1)"
+  },
+  {
+    "name": "_load_id",
+    "type": "STRING",
+    "mode": "REQUIRED",
+    "description": "Load batch id (UTC, YYYYMMDDTHHMM)"
+  }
+]

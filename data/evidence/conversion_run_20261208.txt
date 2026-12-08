@@ -1,0 +1,23 @@
+OK  All payers             in   495085  out   495085
+OK  All receipts 2018      in        8  out        8  total          4733.00  completed          4733.00
+OK  All receipts 2019      in   150023  out   150023  total      41375228.19  completed      40022204.71
+OK  All receipts 2020      in   149893  out   149893  total      38525034.62  completed      37788677.10
+OK  All receipts 2021      in   236511  out   236511  total      59046479.39  completed      58278250.93
+OK  All receipts 2022      in   266487  out   266487  total      69179121.55  completed      67651349.87
+OK  All receipts 2023      in   270609  out   270609  total      75009774.42  completed      73748122.80
+OK  All receipts 2024      in   282255  out   282255  total      78038650.49  completed      77503729.60
+OK  All receipts 2025      in   297433  out   297433  total      84073177.22  completed      83672963.24
+OK  All receipts 2026      in   298276  out   298276  total      86517455.77  completed      86304824.76
+WARN payer codes on receipts not found in payers (codes): 71
+WARN payers birth_date_status = invalid: 26
+WARN payers birth_date_status = missing: 231201
+WARN payers birth_date_status = placeholder: 139394
+WARN payers birth_date_status = valid: 124464
+WARN receipts whose payer code is not in payers: 3075
+WARN receipts with a person's name in on_behalf_of (personal data): 93659
+WARN receipts with no donation type: 16
+WARN receipts with no payer code (blank or NULL): 38
+WARN receipts with no source type: 1834
+WARN receipts of 200000 or more: 12 (listed in manifest.json)
+
+PASS: receipts 1951495, payers 495085, reference matched -> /tmp/kitrun/20261208T0815
