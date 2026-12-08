@@ -78,27 +78,5 @@ locals {
         deletion_protection = true
       }
     },
-    # August 2026 donor tables, created by bq load outside Terraform. Imported (see imports.tf)
-    # only so the next PR can delete them through Terraform. Remove this block in that PR.
-    {
-      for t in local.legacy_raw_tables : "legacy_${t}" => {
-        dataset_id          = "gp_raw"
-        table_id            = t
-        description         = null
-        schema              = file("${path.module}/schemas/legacy/${t}.json")
-        deletion_protection = false
-      }
-    },
   )
-
-  legacy_raw_tables = [
-    "anonymous_donors",
-    "normal_donors",
-    "normal_donors_filtered",
-    "normal_donors_ndwa",
-    "normal_donors_ndwn",
-    "onbehalf_deceased",
-    "onbehalf_without_address",
-    "onbehalf_without_nric",
-  ]
 }
