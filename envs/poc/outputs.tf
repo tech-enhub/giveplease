@@ -29,3 +29,13 @@ output "network" {
     nat     = module.network.nat_name
   }
 }
+
+output "curated_views" {
+  description = "Fully qualified IDs of the curated views the data agent reads."
+  value       = { for k, v in google_bigquery_table.curated_view : k => "${v.project}.${v.dataset_id}.${v.table_id}" }
+}
+
+output "agent_app_service_account_email" {
+  description = "Email of the service account the web app uses to chat with the data agent."
+  value       = module.agent_app.email
+}

@@ -152,17 +152,18 @@ resource "google_project_iam_member" "apply" {
   member  = google_service_account.apply.member
 }
 
-# The apply identity may change project IAM, but only to grant or remove
-# BigQuery Job User (the loader's only project-level role).
+# The apply identity may change project IAM, but only to grant or remove the few
+# project-level roles that service accounts in envs/poc need: BigQuery Job User
+# (loader and agent caller) and the two roles needed to chat with the data agent.
 resource "google_project_iam_member" "apply_project_iam_limited" {
   project = var.project_id
   role    = "roles/resourcemanager.projectIamAdmin"
   member  = google_service_account.apply.member
 
   condition {
-    title       = "only-bigquery-job-user"
-    description = "Can only grant or revoke roles/bigquery.jobUser."
-    expression  = "api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly(['roles/bigquery.jobUser'])"
+    title       = "only-listed-workload-roles"
+    description = "Can only grant or revoke BigQuery Job User, Data Agent User and Gemini for Google Cloud User."
+    expression  = "api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly(['roles/bigquery.jobUser', 'roles/geminidataanalytics.dataAgentUser', 'roles/cloudaicompanion.user'])"
   }
 }
 
