@@ -39,7 +39,7 @@ locals {
     }
     gp_curated = {
       friendly_name = "GivePlease curated"
-      description   = "Cleaned tables and KPI views. Created empty for later steps."
+      description   = "Curated views for the data agent: business rules applied, no personal columns. Authorised to read gp_raw."
     }
   }
 
@@ -61,7 +61,7 @@ locals {
       receipts = {
         dataset_id          = "gp_raw"
         table_id            = "receipts"
-        description         = "One row per receipt, 2018 onwards, from the GivePlease 'All receipts YYYY' exports. on_behalf_of holds names (personal data). All statuses kept; totals normally use status = 'Completed'."
+        description         = "One row per receipt, 2018 onwards, from the GivePlease 'All receipts YYYY' exports. on_behalf_of holds names (personal data). All statuses kept; donation totals count status Completed or Open (see gp_curated.v_donations)."
         schema              = file("${local.raw_schema_dir}/receipts.json")
         partition_field     = "receipt_date"
         partition_type      = "MONTH"
@@ -74,6 +74,15 @@ locals {
         table_id            = "payers"
         description         = "One row per payer from the GivePlease 'All payers' export. gender and birth_date are personal data."
         schema              = file("${local.raw_schema_dir}/payers.json")
+        clustering          = ["payer_code"]
+        deletion_protection = true
+      }
+
+      payer_birth_dates = {
+        dataset_id          = "gp_raw"
+        table_id            = "payer_birth_dates"
+        description         = "Corrected payer birth dates from GivePlease (14 Dec 2026), one row per payer. Overrides payers.birth_date where present. Personal data."
+        schema              = file("${local.raw_schema_dir}/payer_birth_dates.json")
         clustering          = ["payer_code"]
         deletion_protection = true
       }

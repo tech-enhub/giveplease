@@ -12,7 +12,7 @@ The tables themselves are defined in Terraform (`envs/poc/locals.tf`) from the s
 |---|---|
 | `schemas/gp_raw/receipts.json`, `payers.json` | BigQuery schemas. Used by Terraform (table definition) and by `bq load`. Every field has an explicit mode and a description. |
 | `scripts/receipts_to_csv.py` | The conversion and validation. Standard library only for CSV input; `openpyxl` only for `.xlsx`. |
-| `tests/test_receipts_to_csv.py` | 65 trap tests: date formats, birth dates, money, flags, duplicates, NULL text, list separators, on-behalf categories, gender, header drift, unknown tabs, reference checks, spreadsheet date cells. |
+| `tests/test_receipts_to_csv.py` | 65 trap tests (plus 10 in `tests/test_birth_dates_to_csv.py`): date formats, birth dates, money, flags, duplicates, NULL text, list separators, on-behalf categories, gender, header drift, unknown tabs, reference checks, spreadsheet date cells. |
 | `reference/donor_data_updated_20261207.json` | Rows, totals and a content fingerprint per tab for the copy validated on 7 Dec 2026. A conversion of the same data must reproduce them. |
 | `evidence/` | Test output and the conversion run on the full data (8 Dec 2026). |
 
@@ -106,3 +106,18 @@ After the load, delete the downloaded CSVs from the laptop and `source/` on VM1:
 1. Download the tabs again, run the tests, run the script **without** `--reference`.
 2. Compare the new `manifest.json` with the previous one (rows and totals per year: past years should not change).
 3. Load as above with a new load id, then write a new reference file once GivePlease confirms the export.
+
+## Corrected birth dates (14 Dec 2026)
+
+GivePlease sent a corrected birth-date file (`PayerCode,CountryCode,Gender,BirthDay`, BirthDay as YYYY-MM-DD, 265,724 payers). It is loaded into its own table, `gp_raw.payer_birth_dates`, so the original `payers` export stays as delivered. `gp_curated.v_payers` uses this date wherever the file has the payer, and the original valid date otherwise.
+
+Only the payer code and the birth date are loaded; Gender and CountryCode in this file are sparser than in `payers` and are dropped.
+
+```bash
+python3 scripts/birth_dates_to_csv.py --csv source/payer_birth_dates_20261214.csv \
+  --load-id $(date -u +%Y%m%dT%H%M) --out out --as-of 2026-12-14 --expect-rows 265724
+```
+
+Expected: `PASS: payer_birth_dates 265724 implausible=1837 placeholder=2898 valid=260989`, with warnings that 509 payers share 1967-10-20 and 393 share 1990-01-01 (possible defaults, to confirm with GivePlease).
+
+Statuses: valid (age 10 to 110 on the export date), placeholder (1753-01-01, 1900-01-01), implausible (age under 10 or over 110), invalid. `birth_date` is filled only when valid.

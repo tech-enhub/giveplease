@@ -1,0 +1,137 @@
+[
+  {
+    "datasetId": "gp_curated",
+    "tableId": "v_donations",
+    "schema": {
+      "description": "One row per counted donation receipt (status Completed or Open). Use for all donation totals, counts, donors and trends.",
+      "fields": [
+        {
+          "name": "receipt_no",
+          "description": "Receipt number, unique."
+        },
+        {
+          "name": "receipt_date",
+          "description": "Date of the receipt."
+        },
+        {
+          "name": "year",
+          "description": "Calendar year of the receipt."
+        },
+        {
+          "name": "month",
+          "description": "Month of the receipt as YYYY-MM."
+        },
+        {
+          "name": "status",
+          "description": "Completed or Open."
+        },
+        {
+          "name": "amount",
+          "description": "Amount in SGD, 2 decimals, including any AXS surcharge."
+        },
+        {
+          "name": "mosque_name",
+          "description": "Mosque that issued the receipt. ELECTRONIC HQ and MUIS MHQ are central collection points, not mosques."
+        },
+        {
+          "name": "channel",
+          "description": "Collection channel: Website, AXS, POS, Terminal, bank, Kiosk, Widget or Unknown."
+        },
+        {
+          "name": "payment_mode_name",
+          "description": "Payment method name, comma-separated when several were used."
+        },
+        {
+          "name": "frequency",
+          "description": "One Time, Initial Monthly, Recurrent Monthly, Initial Annually or Recurrent Annually."
+        },
+        {
+          "name": "is_recurring",
+          "description": "True for monthly or annual giving plans."
+        },
+        {
+          "name": "donation_types",
+          "description": "Donation type codes on the receipt, surcharge line removed, e.g. [FITRAH, HARTA]."
+        },
+        {
+          "name": "donation_category",
+          "description": "Readable donation type: Fitrah, Zakat Harta, Fidyah, Kaffarah, Wakaf Ilmu, Wakaf WMS, Multiple (two or more types, one amount) or Unknown."
+        },
+        {
+          "name": "has_surcharge",
+          "description": "True when the amount includes an AXS surcharge."
+        },
+        {
+          "name": "is_multi_type",
+          "description": "True when one receipt covers two or more donation types."
+        },
+        {
+          "name": "on_behalf_category",
+          "description": "Who the gift was for: Myself, Family, Business, Named person or Not given. Names are not available."
+        },
+        {
+          "name": "payer_code",
+          "description": "Payer identifier. Count distinct values for donors, excluding guest payers."
+        },
+        {
+          "name": "is_guest_payer",
+          "description": "True for the shared walk-in code MUIT000000000; never counted as a donor."
+        },
+        {
+          "name": "is_iras_deduction",
+          "description": "True when marked for IRAS tax deduction."
+        }
+      ]
+    }
+  },
+  {
+    "datasetId": "gp_curated",
+    "tableId": "v_receipt_status",
+    "schema": {
+      "description": "Every receipt in any status. Only for questions about voided, refunded or open receipts; never for donation totals.",
+      "fields": [
+        {
+          "name": "status",
+          "description": "Completed, Open, Voided, Refunded, Refund Approved, Refund Requested, Void Requested or Void Verified."
+        },
+        {
+          "name": "is_counted",
+          "description": "True when the receipt counts in donation totals (Completed or Open)."
+        },
+        {
+          "name": "amount",
+          "description": "Amount in SGD as on the receipt."
+        }
+      ]
+    }
+  },
+  {
+    "datasetId": "gp_curated",
+    "tableId": "v_payers",
+    "schema": {
+      "description": "One row per payer. Join to v_donations on payer_code.",
+      "fields": [
+        {
+          "name": "payer_type",
+          "description": "Personal or Organisation."
+        },
+        {
+          "name": "country_code",
+          "description": "Country code as recorded, mostly SG."
+        },
+        {
+          "name": "is_deleted",
+          "description": "Payer record deleted in the source system."
+        },
+        {
+          "name": "is_guest_payer",
+          "description": "True for the shared walk-in code MUIT000000000."
+        },
+        {
+          "name": "age_band",
+          "description": "Age band (10-19 up to 70 and over) from the corrected birth date, or Unknown when there is no usable birth date (about half of payers)."
+        }
+      ]
+    }
+  }
+]

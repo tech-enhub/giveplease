@@ -146,3 +146,16 @@ variable "enable_nat" {
   type        = bool
   default     = true
 }
+
+# ---- Data agent (Track 1) ------------------------------------------------------
+
+variable "agent_app_service_account_id" {
+  description = "Account ID of the service account the web app uses to chat with the data agent."
+  type        = string
+  default     = "gp-agent-app"
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", var.agent_app_service_account_id))
+    error_message = "agent_app_service_account_id must be 6-30 characters, start with a letter, and use lowercase letters, digits and hyphens."
+  }
+}
