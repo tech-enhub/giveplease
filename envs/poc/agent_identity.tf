@@ -10,13 +10,10 @@ module "agent_app" {
   display_name = "GivePlease data agent caller"
   description  = "Used by the web app to chat with the data agent. Reads curated views only."
 
-  # Run the agent's queries, chat with data agents, and use Gemini for Google Cloud
-  # (both chat roles are required by the Conversational Analytics API).
-  project_roles = [
-    "roles/bigquery.jobUser",
-    "roles/geminidataanalytics.dataAgentUser",
-    "roles/cloudaicompanion.user",
-  ]
+  # Run the agent's queries. The two chat roles (roles/geminidataanalytics.dataAgentUser and
+  # roles/cloudaicompanion.user) are added with the web app, after the bootstrap change that
+  # lets the pipeline grant them; until then the agent is tested by its owners in Cloud Shell.
+  project_roles = ["roles/bigquery.jobUser"]
 
   dataset_roles = {
     curated_data_viewer = {
