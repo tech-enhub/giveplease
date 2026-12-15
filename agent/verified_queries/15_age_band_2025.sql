@@ -1,7 +1,11 @@
 -- Q: How did donations in 2025 split by donor age band?
-SELECT p.age_band, COUNT(DISTINCT d.payer_code) AS donors, ROUND(SUM(d.amount), 2) AS total_sgd
-FROM `{{PROJECT_ID}}.gp_curated.v_donations` AS d
-JOIN `{{PROJECT_ID}}.gp_curated.v_payers` AS p USING (payer_code)
-WHERE d.year = 2025 AND NOT d.is_guest_payer
-GROUP BY p.age_band
-ORDER BY p.age_band
+-- Age band is the payer's age on the receipt date, in GivePlease's bands.
+SELECT
+  age_band_at_payment,
+  COUNT(DISTINCT payer_code) AS donors,
+  COUNT(*) AS receipts,
+  ROUND(SUM(amount), 2) AS total_sgd
+FROM `{{PROJECT_ID}}.gp_curated.v_donations`
+WHERE year = 2025 AND is_identified_payer
+GROUP BY age_band_at_payment
+ORDER BY age_band_at_payment

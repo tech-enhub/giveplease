@@ -22,6 +22,10 @@
           "description": "Month of the receipt as YYYY-MM."
         },
         {
+          "name": "is_complete_year",
+          "description": "TRUE when the data covers the whole calendar year (1 Jan to 31 Dec). Today 2019 to 2025; 2018 has one day and 2026 runs to the latest receipt. Use for year-on-year changes, averages per year and \"latest complete year\"."
+        },
+        {
           "name": "status",
           "description": "Completed or Open."
         },
@@ -78,6 +82,14 @@
           "description": "True for the shared walk-in code MUIT000000000; never counted as a donor."
         },
         {
+          "name": "is_identified_payer",
+          "description": "TRUE when the receipt has a payer code that is not the guest code. Use for payer and donor counts."
+        },
+        {
+          "name": "age_band_at_payment",
+          "description": "Payer's age on the receipt date, in GivePlease's bands: 20 and below, 21-30, 31-40, 41-50, 51-60, 61 and above, Unknown (no valid birth date, guest or blank payer). Use for every age question about payments."
+        },
+        {
           "name": "is_iras_deduction",
           "description": "True when marked for IRAS tax deduction."
         }
@@ -129,7 +141,92 @@
         },
         {
           "name": "age_band",
-          "description": "Age band (10-19 up to 70 and over) from the corrected birth date, or Unknown when there is no usable birth date (about half of payers)."
+          "description": "Age band based on the payer's age TODAY (10-year bands). Not for questions about past years: use v_donations.age_band_at_payment or v_payer_year."
+        }
+      ]
+    }
+  },
+  {
+    "datasetId": "gp_curated",
+    "tableId": "v_payer_year",
+    "schema": {
+      "description": "One row per identified payer per year with a counted payment. Use for cohorts, retention, attrition (inactive after two complete years), returns after empty years, and single-age questions. The payer appears only as payer_key; never show payer_key or a single age next to a payer.",
+      "fields": [
+        {
+          "name": "payer_key",
+          "description": "Number standing for one payer. Use only to follow the same payer across years; never show it."
+        },
+        {
+          "name": "year",
+          "description": "Calendar year."
+        },
+        {
+          "name": "is_complete_year",
+          "description": "TRUE when the year is complete in the data."
+        },
+        {
+          "name": "payer_type",
+          "description": "Personal or Organisation."
+        },
+        {
+          "name": "receipts",
+          "description": "Counted receipts in the year."
+        },
+        {
+          "name": "amount",
+          "description": "Total SGD in the year."
+        },
+        {
+          "name": "first_payment_year",
+          "description": "First year the payer paid."
+        },
+        {
+          "name": "last_payment_year",
+          "description": "Last year the payer paid."
+        },
+        {
+          "name": "previous_payment_year",
+          "description": "The payer's previous year with a payment, or empty."
+        },
+        {
+          "name": "next_payment_year",
+          "description": "The payer's next year with a payment, or empty."
+        },
+        {
+          "name": "is_first_year",
+          "description": "TRUE in the payer's first year (new payer)."
+        },
+        {
+          "name": "paid_previous_year",
+          "description": "TRUE if the payer also paid the year before."
+        },
+        {
+          "name": "paid_next_year",
+          "description": "TRUE if the payer paid again the next year (retention)."
+        },
+        {
+          "name": "paid_in_next_two_years",
+          "description": "TRUE if the payer paid in either of the next two years. FALSE means the payer became inactive (two years without payment), assessed in year + 2."
+        },
+        {
+          "name": "empty_years_before",
+          "description": "Years without payment since the previous payment year; 2 or more in a year with a payment means a returning payer."
+        },
+        {
+          "name": "age_in_year",
+          "description": "Age reached during the year (year minus birth year), 10 to 110, else empty. Show only as group totals of 10 or more payers."
+        },
+        {
+          "name": "age_band_in_year",
+          "description": "age_in_year in GivePlease's bands: 20 and below, 21-30, 31-40, 41-50, 51-60, 61 and above, Unknown. Use for cohorts such as 'aged 51-60 in 2020'."
+        },
+        {
+          "name": "age_at_last_payment_in_year",
+          "description": "Age on the payer's last receipt of the year. Show only as group totals of 10 or more payers."
+        },
+        {
+          "name": "age_band_at_last_payment",
+          "description": "Band of the age at the last receipt of the year. Use for attrition by 'age at last payment'."
         }
       ]
     }
