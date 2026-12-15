@@ -12,6 +12,7 @@ Commands:
   python3 manage_agent.py create              create the agent (staged and published)
   python3 manage_agent.py update              push the current files to the agent
   python3 manage_agent.py show                print the agent as stored
+  python3 manage_agent.py delete --confirm    delete the agent at AGENT_LOCATION (cannot be undone)
   python3 manage_agent.py ask "question"      ask one question, print answer, SQL and time
   python3 manage_agent.py ask --file q.txt --out results.csv   ask one question per line
 
@@ -29,7 +30,7 @@ import urllib.error
 import urllib.request
 
 PROJECT_ID = os.environ.get("PROJECT_ID", "giveplease-ai-reports")
-LOCATION = os.environ.get("AGENT_LOCATION", "asia-northeast1")
+LOCATION = os.environ.get("AGENT_LOCATION", "global")
 AGENT_ID = os.environ.get("AGENT_ID", "giveplease-donations")
 MAX_BILLED_BYTES = os.environ.get("AGENT_MAX_BILLED_BYTES", str(1024 ** 3))  # 1 GiB per query
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -160,6 +161,8 @@ def main():
     sub.add_parser("create")
     sub.add_parser("update")
     sub.add_parser("show")
+    d = sub.add_parser("delete")
+    d.add_argument("--confirm", action="store_true", help="required: deleting cannot be undone")
     a = sub.add_parser("ask")
     a.add_argument("question", nargs="?")
     a.add_argument("--file", help="text file, one question per line")
@@ -177,6 +180,11 @@ def main():
     elif args.cmd == "update":
         mask = "description,dataAnalyticsAgent.stagingContext,dataAnalyticsAgent.publishedContext"
         print(json.dumps(wait(call("PATCH", f"{AGENT_NAME}?updateMask={mask}", agent_body())), indent=2)[:3000])
+    elif args.cmd == "delete":
+        if not args.confirm:
+            sys.exit(f"This deletes {AGENT_NAME}. Run again with --confirm to go ahead.")
+        print(json.dumps(wait(call("DELETE", AGENT_NAME)), indent=2))
+        print(f"Deleted {AGENT_NAME}")
     elif args.cmd == "show":
         print(json.dumps(call("GET", AGENT_NAME), indent=2))
     elif args.cmd == "ask":
