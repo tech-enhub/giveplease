@@ -44,7 +44,7 @@ variable "landing_bucket_name" {
 variable "landing_retention_days" {
   description = "Files in the landing bucket are deleted after this many days."
   type        = number
-  default     = 30
+  default     = 60
 
   validation {
     condition     = var.landing_retention_days >= 1 && var.landing_retention_days <= 365

@@ -7,7 +7,7 @@ environment = "poc"
 # Defaults to "<project_id>-landing" when left out.
 # landing_bucket_name = "giveplease-ai-reports-landing"
 
-landing_retention_days    = 30
+landing_retention_days    = 60
 loader_service_account_id = "gp-loader"
 
 # Optional: read access for a data-admins group. Leave commented until a group is named.
