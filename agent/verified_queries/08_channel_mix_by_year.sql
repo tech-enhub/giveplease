@@ -1,6 +1,16 @@
 -- Q: How did donations split by collection channel each year?
-SELECT year, channel, COUNT(*) AS receipts, ROUND(SUM(amount), 2) AS total_sgd,
-  ROUND(100 * SUM(amount) / SUM(SUM(amount)) OVER (PARTITION BY year), 2) AS share_pct
-FROM `{{PROJECT_ID}}.gp_curated.v_donations`
-GROUP BY year, channel
-ORDER BY year, total_sgd DESC
+-- Pre-aggregate first: with `Year` cast to text, PARTITION BY year clashes with the alias.
+WITH t AS (
+  SELECT year, channel, COUNT(*) AS receipts, SUM(amount) AS amt
+  FROM `{{PROJECT_ID}}.gp_curated.v_donations`
+  WHERE year >= 2019
+  GROUP BY year, channel
+)
+SELECT
+  CAST(year AS STRING) AS `Year`,
+  channel AS `Channel`,
+  receipts AS `Receipts`,
+  ROUND(amt, 2) AS `Total SGD`,
+  ROUND(100 * amt / SUM(amt) OVER (PARTITION BY year), 2) AS `Share %`
+FROM t
+ORDER BY t.year, amt DESC
