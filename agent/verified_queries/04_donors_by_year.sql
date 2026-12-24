@@ -1,7 +1,7 @@
 -- Q: How many donors gave each year?
-SELECT year,
-  COUNT(DISTINCT IF(NOT is_guest_payer, payer_code, NULL)) AS identified_donors,
-  COUNTIF(is_guest_payer) AS guest_receipts
+SELECT CAST(year AS STRING) AS `Year`,
+  COUNT(DISTINCT IF(is_identified_payer, payer_code, NULL)) AS `Identifiable Donors`,
+  COUNTIF(is_guest_payer) AS `Guest Receipts`
 FROM `{{PROJECT_ID}}.gp_curated.v_donations`
 GROUP BY year
 ORDER BY year

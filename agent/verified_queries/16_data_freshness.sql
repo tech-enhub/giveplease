@@ -1,3 +1,3 @@
 -- Q: How up to date is the data?
-SELECT MIN(receipt_date) AS first_receipt, MAX(receipt_date) AS latest_receipt, COUNT(*) AS counted_receipts
+SELECT FORMAT_DATE('%d %b %Y', MIN(receipt_date)) AS `First Receipt`, FORMAT_DATE('%d %b %Y', MAX(receipt_date)) AS `Latest Receipt`, COUNT(*) AS `Counted Receipts`
 FROM `{{PROJECT_ID}}.gp_curated.v_donations`
