@@ -2,6 +2,7 @@
 --   * only status Completed or Open counts as money received (GivePlease, 11 Dec 2026)
 --   * NORMAL in donation_type is the AXS surcharge line, not a donation type
 --   * receipts with two or more donation types keep one amount and show as 'Multiple'
+--   * is_wakaf flags receipts with a Wakaf type, so totals can leave Wakaf out
 --   * MUIT000000000 is a shared guest payer code, flagged so it is left out of donor counts
 --   * a year is complete only when the data covers it from 1 Jan to 31 Dec
 --   * age band at payment uses the payer's age on the receipt date, in GivePlease's bands
@@ -78,6 +79,9 @@ SELECT
   END AS donation_category,
   IFNULL(donation_type LIKE '%NORMAL%', FALSE) AS has_surcharge,
   ARRAY_LENGTH(types) > 1 AS is_multi_type,
+  -- Wakaf Ilmu and Wakaf WMS (alone or with other types). GivePlease's dashboard leaves
+  -- Wakaf out of collection totals; checked on 18 days across 2023 to 2026 (31 Dec 2026).
+  EXISTS (SELECT 1 FROM UNNEST(types) AS t WHERE t LIKE 'WAKAF%') AS is_wakaf,
   on_behalf_category,
   payer_code,
   IFNULL(payer_code = 'MUIT000000000', FALSE) AS is_guest_payer,
