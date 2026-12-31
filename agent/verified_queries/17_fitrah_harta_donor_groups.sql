@@ -1,4 +1,4 @@
--- Q: How many donors paid fitrah only, zakat harta only, or both, in 2025?
+-- Q: Donor groups in 2025: how many donors gave only fitrah, only zakat harta, or both, across all their receipts in the year?
 WITH per_payer AS (
   SELECT
     payer_code,

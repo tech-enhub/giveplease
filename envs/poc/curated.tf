@@ -9,6 +9,9 @@ locals {
     v_receipt_status = {
       description = "One row per receipt in any status, for questions about voids, refunds and open receipts. Not for donation totals."
     }
+    v_ramadan_calendar = {
+      description = "One row per Ramadan day (Day 1 to 30) with its date, for 2019 and 2022 to 2026, using GivePlease's 30-day Ramadan windows. Join calendar_date to receipt_date. Use for every Ramadan question; never guess Ramadan dates. 2020 and 2021 are not in the calendar yet."
+    }
     v_payers = {
       description = "One row per payer: payer type, country, deleted flag and an age band based on today's age. No gender or birth dates. For age at the time of payment use v_donations.age_band_at_payment or v_payer_year."
     }
